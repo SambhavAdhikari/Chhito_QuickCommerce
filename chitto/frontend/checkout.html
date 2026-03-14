@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Checkout – Chitto</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">chitto<span class="logo-dot">.</span></a>
+    <div style="flex:1"></div>
+    <div class="nav-actions">
+      <a href="cart.html" class="cart-btn">🛒 Cart <span class="cart-badge cart-count">0</span></a>
+    </div>
+  </div>
+</nav>
+
+<div class="page" style="max-width:1100px">
+  <!-- Success -->
+  <div id="successBox" style="display:none">
+    <div class="card">
+      <div class="success-wrap">
+        <div class="suc-ico">✅</div>
+        <h2 class="suc-h">Order Confirmed!</h2>
+        <p class="suc-p">Your order <strong id="orderCode" style="color:var(--green)"></strong> has been placed.</p>
+        <p class="suc-p" style="margin-top:4px">Our team is already packing your items!</p>
+        <div class="track-box">
+          <div class="track-h">📡 Live Order Tracking</div>
+          <div class="tr"><div class="tr-dot done"></div><span class="tr-lbl">Order Confirmed</span></div>
+          <div class="tr-line done"></div>
+          <div class="tr"><div class="tr-dot pulse"></div><span class="tr-lbl active">Packing your order…</span></div>
+          <div class="tr-line"></div>
+          <div class="tr"><div class="tr-dot"></div><span class="tr-lbl dim">Rider picked up</span></div>
+          <div class="tr-line"></div>
+          <div class="tr"><div class="tr-dot"></div><span class="tr-lbl dim">Out for delivery</span></div>
+          <div class="tr-line"></div>
+          <div class="tr"><div class="tr-dot"></div><span class="tr-lbl dim">Delivered 🎉</span></div>
+        </div>
+        <p class="suc-p">⏱️ Estimated: <strong style="color:var(--green)">8–12 minutes</strong></p>
+        <div style="display:flex;gap:11px;justify-content:center;margin-top:24px;flex-wrap:wrap">
+          <a href="orders.html" class="btn-ghost" style="padding:11px 22px;border-radius:var(--r-lg)">View All Orders</a>
+          <a href="index.html" class="btn-brand" style="padding:11px 22px;border-radius:var(--r-lg)">Continue Shopping →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Checkout -->
+  <div id="checkoutBox">
+    <h1 class="page-h">Checkout</h1>
+    <div class="checkout-grid">
+      <div>
+        <!-- Delivery Details -->
+        <div class="card">
+          <h2 style="font-size:14px;font-weight:700;margin-bottom:18px">📍 Delivery Details</h2>
+          <div class="fgrid2">
+            <div class="fg"><label class="flabel">Full Name</label><input class="finput" type="text" id="cName" placeholder="Ramesh Adhikari"/></div>
+            <div class="fg"><label class="flabel">Phone Number</label><input class="finput" type="tel" id="cPhone" placeholder="98XXXXXXXX" maxlength="10"/></div>
+          </div>
+          <div class="fgrid2">
+            <div class="fg">
+              <label class="flabel">City</label>
+              <select class="finput" id="cCity">
+                <option>Kathmandu</option><option>Lalitpur</option><option>Bhaktapur</option>
+                <option>Pokhara</option><option>Butwal</option><option>Biratnagar</option>
+                <option>Birgunj</option><option>Dharan</option>
+              </select>
+            </div>
+            <div class="fg"><label class="flabel">Tole / Area</label><input class="finput" type="text" id="cArea" placeholder="Thamel, New Road…"/></div>
+          </div>
+          <div class="fg"><label class="flabel">Full Address</label><textarea class="finput" id="cAddr" rows="2" placeholder="House no., Street, Landmark…"></textarea></div>
+        </div>
+
+        <!-- Payment -->
+        <div class="card">
+          <h2 style="font-size:14px;font-weight:700;margin-bottom:16px">💳 Payment Method</h2>
+          <div class="pay-grid">
+            <div class="pay-opt sel" onclick="selectPay(this,'esewa')">
+              <span class="pay-icon">💚</span>
+              <div><div class="pay-name">eSewa</div><div class="pay-desc">Digital wallet</div></div>
+            </div>
+            <div class="pay-opt" onclick="selectPay(this,'khalti')">
+              <span class="pay-icon">💜</span>
+              <div><div class="pay-name">Khalti</div><div class="pay-desc">Digital wallet</div></div>
+            </div>
+            <div class="pay-opt" onclick="selectPay(this,'cod')">
+              <span class="pay-icon">💵</span>
+              <div><div class="pay-name">Cash on Delivery</div><div class="pay-desc">Pay when received</div></div>
+            </div>
+            <div class="pay-opt" onclick="selectPay(this,'card')">
+              <span class="pay-icon">💳</span>
+              <div><div class="pay-name">Card</div><div class="pay-desc">Visa / Mastercard</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div>
+        <div class="card" style="position:sticky;top:80px">
+          <h2 style="font-size:14px;font-weight:700;margin-bottom:16px">📋 Order Summary</h2>
+          <div id="summaryItems"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0"/>
+          <div class="sum-row"><span class="sum-lbl">Subtotal</span><span id="sSubtotal"></span></div>
+          <div class="sum-row"><span class="sum-lbl">Delivery</span><span id="sDelivery"></span></div>
+          <div class="sum-row"><span class="sum-lbl">Handling</span><span>Rs.5</span></div>
+          <div class="sum-row sum-ttl"><span class="sum-lbl">Total</span><span class="sum-val" id="sTotal"></span></div>
+          <div class="info-box">⚡ Delivery in 8–12 min · 📍 <span id="sCityDisplay">Kathmandu</span></div>
+          <div class="err" id="checkoutErr"></div>
+          <button class="btn-full" id="placeBtn" onclick="placeOrder()" style="font-size:14px">🛵 Place Order</button>
+          <p style="text-align:center;font-size:11px;color:var(--muted-l);margin-top:9px">🔒 100% Secure Checkout</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  if (!getUser()) {
+    sessionStorage.setItem('chitto_redirect', window.location.href);
+    window.location.href = 'index.html';
+  }
+  updateCartCount();
+  updateLocationBar();
+
+  let selectedPayment = 'esewa';
+  function selectPay(el, method) {
+    document.querySelectorAll('.pay-opt').forEach(o => o.classList.remove('sel'));
+    el.classList.add('sel');
+    selectedPayment = method;
+  }
+
+  const user = getUser();
+  if (user) {
+    document.getElementById('cName').value = user.name || '';
+    document.getElementById('cPhone').value = user.phone || '';
+  }
+  const loc = getDeliveryLocation();
+  if (loc) { const a = document.getElementById('cArea'); if (a && loc.name) a.value = loc.name; }
+
+  const { items, subtotal, delivery, handling, total, count } = getCartTotals();
+  if (!count) window.location.href = 'cart.html';
+
+  document.getElementById('summaryItems').innerHTML = items.map(i =>
+    `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px">
+      <span>${i.icon || '📦'} ${i.name} <span style="color:var(--muted)">×${i.qty}</span></span>
+      <strong>Rs.${i.price * i.qty}</strong>
+    </div>`
+  ).join('');
+
+  document.getElementById('sSubtotal').textContent = `Rs.${subtotal}`;
+  const delEl = document.getElementById('sDelivery');
+  if (delivery === 0) { delEl.textContent = 'FREE 🎉'; delEl.style.color = 'var(--green)'; delEl.style.fontWeight = '700'; }
+  else delEl.textContent = `Rs.${delivery}`;
+  document.getElementById('sTotal').textContent = `Rs.${total}`;
+  document.getElementById('cCity').addEventListener('change', function() {
+    document.getElementById('sCityDisplay').textContent = this.value;
+  });
+
+  async function placeOrder() {
+    const name  = document.getElementById('cName').value.trim();
+    const phone = document.getElementById('cPhone').value.trim();
+    const city  = document.getElementById('cCity').value;
+    const area  = document.getElementById('cArea').value.trim();
+    const addr  = document.getElementById('cAddr').value.trim();
+    const err   = document.getElementById('checkoutErr');
+    const btn   = document.getElementById('placeBtn');
+
+    err.style.display = 'none';
+    if (!name || !phone || !addr) { err.textContent = 'Please fill name, phone & address'; err.style.display = 'block'; return; }
+    if (!/^9[0-9]{9}$/.test(phone)) { err.textContent = 'Enter valid Nepal phone (98XXXXXXXX)'; err.style.display = 'block'; return; }
+
+    btn.disabled = true; btn.textContent = '⏳ Placing order…';
+    const orderItems = items.map(i => ({ id: i.id, qty: i.qty }));
+    try {
+      const data = await apiCall('/api/orders', 'POST', {
+        name, phone, city,
+        address: (area ? area + ', ' : '') + addr,
+        payment_method: selectedPayment,
+        items: orderItems,
+      });
+      clearCart();
+      document.getElementById('checkoutBox').style.display = 'none';
+      document.getElementById('successBox').style.display = 'block';
+      document.getElementById('orderCode').textContent = data.order_code;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (e) {
+      const msg = e.message.includes('Server not running')
+        ? '⚠️ Server is offline. Run node server.js to start the backend.'
+        : e.message;
+      err.textContent = msg; err.style.display = 'block';
+      btn.disabled = false; btn.textContent = '🛵 Place Order';
+    }
+  }
+</script>
+</body>
+</html>

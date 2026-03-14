@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Cart – Chitto</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">chitto<span class="logo-dot">.</span></a>
+    <div class="loc-pill" onclick="openLocationModal()" style="cursor:pointer">
+      <span class="loc-pin">📍</span>
+      <div class="loc-text">
+        <div class="loc-label">Deliver to</div>
+        <div class="loc-name" id="locDisplay">Select location</div>
+      </div>
+    </div>
+    <div style="flex:1"></div>
+    <div class="nav-actions">
+      <div id="authLinks" style="display:flex;gap:8px">
+        <a href="index.html" class="btn-ghost">← Shop</a>
+      </div>
+      <div id="userInfo" style="display:none;align-items:center;gap:8px">
+        <span style="font-size:12.5px;font-weight:700" id="userName"></span>
+        <a href="index.html" class="btn-ghost">← Shop</a>
+      </div>
+      <button class="cart-btn">🛒 Cart <span class="cart-badge cart-count">0</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <h1 class="page-h">Your Cart</h1>
+  <div id="cartContent"></div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="backdrop" id="locationModal" style="display:none" onclick="if(event.target===this)closeModal('locationModal')">
+  <div class="loc-mbox">
+    <button class="mclose" onclick="closeModal('locationModal')" style="position:absolute;top:11px;right:11px;z-index:10">✕</button>
+    <div class="map-wrap"><div id="mapEl"></div><div class="map-pin">📍</div></div>
+    <div class="loc-mbody">
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px">Set delivery location</div>
+      <div style="display:flex;gap:8px;margin-bottom:13px">
+        <div class="srch-rel" style="flex:1;position:relative">
+          <input class="finput" id="locSearch" placeholder="Search area…" oninput="handleLocSearch()" style="height:40px;font-size:12.5px"/>
+          <div class="suggest-box" id="suggestBox"></div>
+        </div>
+        <button class="btn-brand" onclick="detectGPS()" style="height:40px;padding:0 13px;font-size:12.5px;border-radius:var(--r)">📍 GPS</button>
+      </div>
+      <button class="btn-full" onclick="confirmLocation()">Confirm location</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  updateAuthUI();
+  updateCartCount();
+  updateLocationBar();
+
+  const PIMG = {
+    'Fresh Apples':'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=160&q=75&fit=crop',
+    'Bananas':'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=160&q=75&fit=crop',
+    'Watermelon':'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=160&q=75&fit=crop',
+    'Oranges':'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab12?w=160&q=75&fit=crop',
+    'Grapes':'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=160&q=75&fit=crop',
+    'Tomatoes':'https://images.unsplash.com/photo-1592924357228-91a4daadcfad?w=160&q=75&fit=crop',
+    'Onions':'https://images.unsplash.com/photo-1508747703725-719777637510?w=160&q=75&fit=crop',
+    'Potatoes':'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=160&q=75&fit=crop',
+    'Milk (Seto Gunas)':'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=160&q=75&fit=crop',
+    'Farm Fresh Eggs':'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=160&q=75&fit=crop',
+    'Sandwich Bread':'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=160&q=75&fit=crop',
+  };
+  const FB = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=160&q=70&fit=crop';
+
+  function renderCart() {
+    const { items, subtotal, delivery, handling, total, count } = getCartTotals();
+    const content = document.getElementById('cartContent');
+    updateCartCount();
+    if (!count) {
+      content.innerHTML = `
+        <div class="empty">
+          <div class="empty-ico">🛒</div>
+          <h2>Your cart is empty</h2>
+          <p>Add some fresh groceries and essentials to get started!</p>
+          <a href="index.html" class="btn-brand" style="display:inline-flex;padding:12px 28px;border-radius:var(--r-lg)">Start Shopping →</a>
+        </div>`;
+      return;
+    }
+    const pct = Math.min((subtotal / 500) * 100, 100);
+    const remaining = 500 - subtotal;
+
+    content.innerHTML = `
+      <div class="cart-grid">
+        <div>
+          ${subtotal >= 500
+            ? `<div class="card" style="background:var(--green-l);border-color:var(--green-m);color:var(--green-d);display:flex;align-items:center;gap:10px;padding:13px 16px">
+                 <span style="font-size:1.4rem">🎉</span>
+                 <div><strong style="display:block">You've unlocked FREE delivery!</strong><span style="font-size:11.5px;opacity:.8">Great job on that cart 🛒</span></div>
+               </div>`
+            : `<div class="del-bar">
+                 <span style="font-size:12px">Add <strong style="color:var(--green)">Rs.${remaining}</strong> more for <strong style="color:var(--green)">FREE delivery</strong></span>
+                 <div class="prog"><div class="prog-fill" style="width:${pct}%"></div></div>
+               </div>`
+          }
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+              <h2 style="font-size:14px;font-weight:700">🛍️ ${count} Item${count > 1 ? 's' : ''}</h2>
+              <button onclick="if(confirm('Clear cart?')){clearCart();renderCart();}" style="font-size:11.5px;color:var(--muted);font-weight:600;cursor:pointer;border:none;background:none">Clear all</button>
+            </div>
+            ${items.map(i => `
+              <div class="ci">
+                <img class="ci-img" src="${PIMG[i.name] || FB}" alt="${i.name}" onerror="this.src='${FB}'"/>
+                <div class="ci-info">
+                  <div class="ci-name">${i.name}</div>
+                  <div class="ci-meta">${i.weight || ''} · Rs.${i.price} each</div>
+                </div>
+                <div class="qty">
+                  <button onclick="removeFromCart(${i.id})">−</button>
+                  <span>${i.qty}</span>
+                  <button onclick="addToCart(${JSON.stringify(i).replace(/"/g,"'")})">+</button>
+                </div>
+                <div class="ci-price" style="min-width:60px;text-align:right">Rs.${i.price * i.qty}</div>
+                <span class="ci-del" onclick="deleteFromCart(${i.id})" title="Remove">🗑</span>
+              </div>`).join('')}
+          </div>
+
+          <div class="card" style="display:flex;align-items:center;gap:14px;padding:14px 16px">
+            <span style="font-size:1.8rem">⚡</span>
+            <div>
+              <strong style="display:block;font-size:13px">Delivery in 10 minutes</strong>
+              <span style="font-size:11.5px;color:var(--muted)">Our riders are ready across Kathmandu Valley</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUMMARY -->
+        <div>
+          <div class="card" style="position:sticky;top:80px">
+            <h2 style="font-size:14px;font-weight:700;margin-bottom:16px">📋 Order Summary</h2>
+            <div class="sum-row"><span class="sum-lbl">Subtotal (${count} items)</span><span>Rs.${subtotal}</span></div>
+            <div class="sum-row">
+              <span class="sum-lbl">Delivery fee</span>
+              <span class="${delivery === 0 ? 'free-tag' : ''}">${delivery === 0 ? 'FREE 🎉' : 'Rs.' + delivery}</span>
+            </div>
+            <div class="sum-row"><span class="sum-lbl">Handling</span><span>Rs.${handling}</span></div>
+            <div class="sum-row sum-ttl"><span class="sum-lbl">Total</span><span class="sum-val">Rs.${total}</span></div>
+
+            <div class="info-box">
+              📍 Delivering to <strong>${getDeliveryLocation()?.name || 'Kathmandu'}</strong><br>
+              ⏱️ Estimated: <strong>8–12 minutes</strong>
+            </div>
+
+            <a href="checkout.html" class="btn-full" style="display:flex;justify-content:center;font-size:14px;margin-bottom:8px">
+              Proceed to Checkout →
+            </a>
+            <a href="index.html" style="display:block;text-align:center;font-size:12px;color:var(--muted);margin-top:4px">← Continue Shopping</a>
+          </div>
+        </div>
+      </div>`;
+  }
+  renderCart();
+</script>
+</body>
+</html>

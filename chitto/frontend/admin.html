@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Admin – Chitto</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    .admin-wrap { max-width:1280px; margin:0 auto; padding:28px 24px 60px; }
+    .admin-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:24px; }
+    .atabs { display:flex; border-bottom:2px solid var(--border); margin-bottom:22px; gap:0; }
+    .atab { padding:10px 18px; font-size:13px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2.5px solid transparent; margin-bottom:-2px; transition:.15s; display:flex; align-items:center; gap:6px; }
+    .atab:hover { color:var(--ink2); }
+    .atab.active { color:var(--green); border-bottom-color:var(--green); }
+    .admin-card { background:var(--white); border:1px solid var(--border); border-radius:var(--r-xl); overflow:hidden; margin-bottom:20px; }
+    .admin-card-head { padding:15px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+    .admin-card-head h3 { font-size:14px; font-weight:700; }
+    .stat-border-blue   { border-top:3px solid #3b82f6; }
+    .stat-border-green  { border-top:3px solid var(--green); }
+    .stat-border-purple { border-top:3px solid #8b5cf6; }
+    .stat-border-orange { border-top:3px solid var(--accent); }
+    .stat-border-red    { border-top:3px solid var(--red); }
+  </style>
+</head>
+<body>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">chitto<span class="logo-dot">.</span></a>
+    <div style="flex:1"></div>
+    <div class="nav-actions">
+      <span style="font-size:12.5px;font-weight:700;color:var(--green)">⚙️ Admin Panel</span>
+      <a href="index.html" class="btn-ghost">← Storefront</a>
+      <button onclick="logout()" class="btn-ghost">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<div class="admin-wrap">
+  <div class="admin-header">
+    <div>
+      <h1 style="font-size:22px;font-weight:800;font-family:'Syne',sans-serif">Dashboard</h1>
+      <p style="color:var(--muted);font-size:12.5px;margin-top:2px">Manage your Chitto store</p>
+    </div>
+  </div>
+
+  <div class="atabs">
+    <button class="atab active" onclick="showTab('overview',this)">📊 Overview</button>
+    <button class="atab" onclick="showTab('orders',this)">📦 Orders</button>
+    <button class="atab" onclick="showTab('products',this)">🛍️ Products</button>
+    <button class="atab" onclick="showTab('addproduct',this)">➕ Add Product</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="tab-overview">
+    <div class="stats-grid" id="statsGrid">
+      <div class="skel" style="height:88px"></div>
+      <div class="skel" style="height:88px;animation-delay:.08s"></div>
+      <div class="skel" style="height:88px;animation-delay:.16s"></div>
+      <div class="skel" style="height:88px;animation-delay:.24s"></div>
+      <div class="skel" style="height:88px;animation-delay:.32s"></div>
+    </div>
+    <div class="admin-card">
+      <div class="admin-card-head"><h3>📦 Recent Orders</h3></div>
+      <div style="padding:4px" id="recentOrders"><div style="padding:16px;font-size:13px;color:var(--muted)">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div id="tab-orders" style="display:none">
+    <div class="admin-card">
+      <div class="admin-card-head"><h3>All Orders</h3></div>
+      <div id="ordersTable"><div style="padding:16px;font-size:13px;color:var(--muted)">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- PRODUCTS -->
+  <div id="tab-products" style="display:none">
+    <div class="admin-card">
+      <div class="admin-card-head"><h3>All Products</h3></div>
+      <div id="productsTable"><div style="padding:16px;font-size:13px;color:var(--muted)">Loading…</div></div>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT -->
+  <div id="tab-addproduct" style="display:none">
+    <div class="admin-card" style="max-width:620px">
+      <div class="admin-card-head"><h3>Add New Product</h3></div>
+      <div style="padding:20px">
+        <div class="fg"><label class="flabel">Product Name</label><input class="finput" type="text" id="pName" placeholder="e.g. Fresh Apples"/></div>
+        <div class="fgrid2">
+          <div class="fg">
+            <label class="flabel">Category</label>
+            <select class="finput" id="pCat">
+              <option value="fruits">Fruits</option><option value="vegetables">Vegetables</option>
+              <option value="dairy">Dairy</option><option value="snacks">Snacks</option>
+              <option value="drinks">Drinks</option><option value="bakery">Bakery</option>
+              <option value="instant">Instant</option><option value="personal">Personal</option>
+              <option value="household">Household</option>
+            </select>
+          </div>
+          <div class="fg"><label class="flabel">Icon (emoji)</label><input class="finput" type="text" id="pIcon" placeholder="🍎" maxlength="4"/></div>
+        </div>
+        <div class="fgrid2">
+          <div class="fg"><label class="flabel">Price (Rs.)</label><input class="finput" type="number" id="pPrice" placeholder="250"/></div>
+          <div class="fg"><label class="flabel">MRP / Old Price</label><input class="finput" type="number" id="pMrp" placeholder="300"/></div>
+        </div>
+        <div class="fgrid2">
+          <div class="fg"><label class="flabel">Weight / Unit</label><input class="finput" type="text" id="pWeight" placeholder="500 g"/></div>
+          <div class="fg"><label class="flabel">Stock</label><input class="finput" type="number" id="pStock" value="100"/></div>
+        </div>
+        <div class="fg">
+          <label class="flabel">Badge</label>
+          <select class="finput" id="pBadge">
+            <option value="">None</option><option value="FRESH">FRESH</option>
+            <option value="SALE">SALE</option><option value="Popular">Popular</option>
+            <option value="NEPALI">NEPALI</option><option value="LOCAL">LOCAL</option>
+            <option value="NEW">NEW</option>
+          </select>
+        </div>
+        <div class="err" id="addErr"></div>
+        <button class="btn-full" onclick="addProduct()" style="font-size:14px">+ Add Product</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  const user = getUser();
+  if (!user || user.role !== 'admin') window.location.href = 'index.html';
+
+  function showTab(tab, btn) {
+    document.querySelectorAll('[id^="tab-"]').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.atab').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).style.display = 'block';
+    btn.classList.add('active');
+    if (tab === 'overview')  loadStats();
+    if (tab === 'orders')    loadOrders();
+    if (tab === 'products')  loadProducts();
+  }
+
+  const STATUS_OPTS = ['placed','confirmed','packing','out_for_delivery','delivered','cancelled'];
+
+  async function loadStats() {
+    try {
+      const s = await apiCall('/api/admin/stats');
+      const statsData = [
+        { label:'Total Orders',   val: s.totalOrders,                             icon:'📦', cls:'stat-border-blue' },
+        { label:'Total Revenue',  val: 'Rs.' + s.totalRevenue.toLocaleString(),    icon:'💰', cls:'stat-border-green' },
+        { label:'Customers',      val: s.totalUsers,                              icon:'👥', cls:'stat-border-purple' },
+        { label:'Products',       val: s.totalProducts,                           icon:'🛍️', cls:'stat-border-orange' },
+        { label:'Pending Orders', val: s.pending,                                 icon:'⏳', cls:'stat-border-red' },
+      ];
+      document.getElementById('statsGrid').innerHTML = statsData.map(s => `
+        <div class="scard ${s.cls}">
+          <div style="font-size:20px">${s.icon}</div>
+          <div class="scard-val">${s.val}</div>
+          <div class="scard-lbl">${s.label}</div>
+        </div>`).join('');
+
+      const orders = await apiCall('/api/orders');
+      const recent = orders.slice(0, 6);
+      const STATUS_COLOR = { placed:'#fef3c7|#92400e', confirmed:'#dbeafe|#1e40af', packing:'#ede9fe|#5b21b6', out_for_delivery:'#dcfce7|#14532d', delivered:'#dcfce7|#14532d', cancelled:'#fee2e2|#991b1b' };
+      document.getElementById('recentOrders').innerHTML = recent.length ? `
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>${recent.map(o => {
+            const [bg, tc] = (STATUS_COLOR[o.status] || '#f1f5f9|#475569').split('|');
+            return `<tr>
+              <td><strong>${o.order_code}</strong></td>
+              <td>${o.name} · <span style="color:var(--muted)">${o.phone}</span></td>
+              <td><strong>Rs.${o.total}</strong></td>
+              <td><span style="background:${bg};color:${tc};padding:3px 10px;border-radius:99px;font-size:11px;font-weight:700">${o.status}</span></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table>` : '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No orders yet.</div>';
+    } catch(e) {
+      document.getElementById('statsGrid').innerHTML = `<div style="color:var(--muted);font-size:13px;padding:16px">Failed to load. Is the server running?</div>`;
+    }
+  }
+
+  async function loadOrders() {
+    try {
+      const orders = await apiCall('/api/orders');
+      if (!orders.length) { document.getElementById('ordersTable').innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">No orders yet.</div>'; return; }
+      document.getElementById('ordersTable').innerHTML = `
+        <table>
+          <thead><tr><th>Order</th><th>Customer</th><th>Address</th><th>Total</th><th>Payment</th><th>Status</th><th>Update</th></tr></thead>
+          <tbody>${orders.map(o => `
+            <tr>
+              <td><strong>${o.order_code}</strong><br><span style="font-size:11px;color:var(--muted)">${new Date(o.created_at).toLocaleDateString()}</span></td>
+              <td>${o.name}<br><span style="font-size:11px;color:var(--muted)">${o.phone}</span></td>
+              <td style="font-size:11.5px;max-width:180px;color:var(--ink2)">${o.address}, ${o.city}</td>
+              <td><strong>Rs.${o.total}</strong></td>
+              <td><span class="chip">${(o.payment_method || '').toUpperCase()}</span></td>
+              <td><span class="chip">${o.status}</span></td>
+              <td>
+                <select onchange="updateStatus(${o.id},this.value)" style="border:1.5px solid var(--border);border-radius:var(--r);padding:5px 8px;font-size:12px;font-family:inherit;outline:none;background:var(--white)">
+                  ${STATUS_OPTS.map(s => `<option ${s === o.status ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch { document.getElementById('ordersTable').innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted);font-size:13px">Failed to load orders.</div>'; }
+  }
+
+  async function loadProducts() {
+    try {
+      const products = await apiCall('/api/products');
+      document.getElementById('productsTable').innerHTML = `
+        <table>
+          <thead><tr><th>Icon</th><th>Name</th><th>Category</th><th>Price</th><th>MRP</th><th>Stock</th><th>Action</th></tr></thead>
+          <tbody>${products.map(p => `
+            <tr>
+              <td style="font-size:1.5rem">${p.icon}</td>
+              <td><strong>${p.name}</strong>${p.badge ? `<span class="chip" style="margin-left:6px;background:var(--green-l);color:var(--green);border:none">${p.badge}</span>` : ''}</td>
+              <td><span class="chip">${p.category}</span></td>
+              <td>Rs.${p.price}</td>
+              <td>${p.mrp ? 'Rs.' + p.mrp : '—'}</td>
+              <td>${p.stock}</td>
+              <td><button onclick="deleteProduct(${p.id},'${p.name}')" style="background:none;border:none;cursor:pointer;color:var(--red);font-size:12px;font-weight:700;font-family:inherit">Delete</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`;
+    } catch { document.getElementById('productsTable').innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)">Failed to load products.</div>'; }
+  }
+
+  async function updateStatus(id, status) {
+    try {
+      await apiCall(`/api/orders/${id}/status`, 'PUT', { status });
+      showToast('✅ Status updated: ' + status);
+    } catch { showToast('❌ Failed to update'); }
+  }
+
+  async function deleteProduct(id, name) {
+    if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+    try {
+      await apiCall(`/api/products/${id}`, 'DELETE');
+      showToast('🗑️ Product deleted'); loadProducts();
+    } catch { showToast('❌ Failed to delete'); }
+  }
+
+  async function addProduct() {
+    const name  = document.getElementById('pName').value.trim();
+    const cat   = document.getElementById('pCat').value;
+    const icon  = document.getElementById('pIcon').value.trim() || '📦';
+    const price = parseInt(document.getElementById('pPrice').value);
+    const mrp   = parseInt(document.getElementById('pMrp').value) || null;
+    const weight= document.getElementById('pWeight').value.trim();
+    const stock = parseInt(document.getElementById('pStock').value) || 100;
+    const badge = document.getElementById('pBadge').value || null;
+    const err   = document.getElementById('addErr');
+    err.style.display = 'none';
+    if (!name || !price) { err.textContent = 'Name and price are required'; err.style.display = 'block'; return; }
+    try {
+      await apiCall('/api/products', 'POST', { name, category:cat, icon, price, mrp, weight, badge, stock });
+      showToast('✅ Product added!');
+      ['pName','pPrice','pMrp','pIcon','pWeight'].forEach(id => document.getElementById(id).value = '');
+    } catch(e) { err.textContent = e.message; err.style.display = 'block'; }
+  }
+
+  loadStats();
+</script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Login – Chitto</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column">
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">chitto<span class="logo-dot">.</span></a>
+    <div style="flex:1"></div>
+    <button class="cart-btn" onclick="location.href='cart.html'">🛒 Cart <span class="cart-badge cart-count">0</span></button>
+  </div>
+</nav>
+
+<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:32px 16px">
+  <div style="width:100%;max-width:420px">
+    <div class="mbox" style="position:static;animation:none;max-height:none">
+      <!-- Phone Step -->
+      <div id="step-phone">
+        <div class="auth-hero">
+          <div class="auth-logo">chitto<em>.</em></div>
+          <div class="auth-h">Welcome back 👋</div>
+          <div class="auth-sub">Login or sign up to continue</div>
+        </div>
+        <div class="auth-body">
+          <button class="social-btn" data-provider="google" onclick="signInWithGoogle()">
+            <svg class="social-icon" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+            Continue with Google
+          </button>
+          <button class="social-btn" data-provider="facebook" onclick="signInWithFacebook()">
+            <svg class="social-icon" viewBox="0 0 48 48"><path fill="#1877F2" d="M48 24C48 10.745 37.255 0 24 0S0 10.745 0 24c0 11.979 8.776 21.908 20.25 23.708V30.938h-6.094V24H20.25v-5.288c0-6.017 3.584-9.337 9.065-9.337 2.625 0 5.372.469 5.372.469v5.907h-3.026c-2.981 0-3.911 1.85-3.911 3.75V24h6.656l-1.063 6.938H27.75v16.77C39.224 45.908 48 35.979 48 24z"/></svg>
+            Continue with Facebook
+          </button>
+          <div class="divider-or">or use phone &amp; password</div>
+          <div class="fg">
+            <label class="flabel">Mobile number</label>
+            <div class="phone-wrap">
+              <span class="ph-prefix">🇳🇵 +977</span>
+              <input class="ph-input" type="tel" id="phoneInput" placeholder="98XXXXXXXX" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')handlePhoneSubmit()"/>
+            </div>
+          </div>
+          <div class="err" id="phoneErr"></div>
+          <button class="btn-full" onclick="handlePhoneSubmit()">Continue →</button>
+          <div class="auth-note">By continuing you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy</a></div>
+        </div>
+      </div>
+
+      <!-- Password Step -->
+      <div id="step-password" style="display:none">
+        <div class="auth-hero">
+          <div class="auth-logo">chitto<em>.</em></div>
+          <div class="auth-h">Enter password</div>
+          <div class="auth-sub">For <b id="pwdPhone" style="color:#86efac"></b> · <a href="#" onclick="showStep('phone')" style="color:rgba(255,255,255,.6);font-size:12px">Change</a></div>
+        </div>
+        <div class="auth-body">
+          <div class="fg">
+            <label class="flabel">Password</label>
+            <input class="finput" type="password" id="passwordInput" placeholder="Your password" onkeydown="if(event.key==='Enter')handlePasswordLogin()"/>
+          </div>
+          <div class="err" id="pwdErr"></div>
+          <button class="btn-full" id="loginBtn" onclick="handlePasswordLogin()">Log in →</button>
+          <div class="auth-note" style="margin-top:12px"><a href="#" onclick="showStep('new-user')" style="color:var(--green)">No account? Sign up instead</a></div>
+        </div>
+      </div>
+
+      <!-- New User Step -->
+      <div id="step-new-user" style="display:none">
+        <div class="auth-hero">
+          <div class="auth-logo">chitto<em>.</em></div>
+          <div class="auth-h">Create account</div>
+          <div class="auth-sub">Join Nepal's fastest delivery</div>
+        </div>
+        <div class="auth-body">
+          <div class="fg">
+            <label class="flabel">Full name</label>
+            <input class="finput" type="text" id="nameInput" placeholder="e.g. Ramesh Adhikari"/>
+          </div>
+          <div class="fg">
+            <label class="flabel">Password</label>
+            <input class="finput" type="password" id="regPwdInput" placeholder="At least 6 characters"/>
+          </div>
+          <div class="err" id="regErr"></div>
+          <button class="btn-full" onclick="handleRegister()">Create account →</button>
+          <div class="auth-note"><a href="#" onclick="showStep('password')" style="color:var(--green)">Already have an account?</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+  updateCartCount();
+  if (getUser()) window.location.href = 'index.html';
+
+  let _pendingPhone = null;
+  function showStep(step) {
+    ['step-phone','step-password','step-new-user'].forEach(s => {
+      document.getElementById(s).style.display = s === 'step-' + step ? '' : 'none';
+    });
+  }
+
+  // Override social auth redirect for login page
+  const _origSocial = window._triggerSocialAuth;
+  function signInWithGoogle()    { _doSocial('google'); }
+  function signInWithFacebook()  { _doSocial('facebook'); }
+
+  function _doSocial(provider) {
+    const btn = document.querySelector(`.social-btn[data-provider="${provider}"]`);
+    if (btn) btn.innerHTML = `<span style="font-size:13px">Connecting…</span>`;
+    setTimeout(async () => {
+      const profile = provider === 'google'
+        ? { name:'Demo User', email:'demo@gmail.com', phone:'9800000001', provider }
+        : { name:'Demo User', email:'demo@fb.com', phone:'9800000002', provider };
+      const data = await safePost('/api/social-login', profile);
+      let user;
+      if (data && !data._down && !data._err) {
+        localStorage.setItem('chitto_token', data.token);
+        user = data.user;
+      } else {
+        user = { id: Date.now(), ...profile, role: 'customer' };
+        localStorage.setItem('chitto_token', 'demo_' + btoa(JSON.stringify(user)));
+      }
+      localStorage.setItem('chitto_user', JSON.stringify(user));
+      showToast('Welcome, ' + user.name.split(' ')[0] + '! 👋');
+      setTimeout(() => {
+        const r = sessionStorage.getItem('chitto_redirect');
+        window.location.href = r || 'index.html';
+      }, 800);
+    }, 1100);
+  }
+
+  async function handlePhoneSubmit() {
+    const phone = document.getElementById('phoneInput').value.trim();
+    const err = document.getElementById('phoneErr');
+    err.style.display = 'none';
+    if (!/^9[0-9]{9}$/.test(phone)) { err.textContent = 'Enter a valid Nepal phone (98XXXXXXXX)'; err.style.display = 'block'; return; }
+    _pendingPhone = phone;
+    const data = await safePost('/api/check-phone', { phone });
+    if (data && !data._down && !data._err && data.exists) {
+      document.getElementById('pwdPhone').textContent = '+977 ' + phone;
+      showStep('password');
+    } else {
+      showStep('new-user');
+    }
+  }
+
+  async function handlePasswordLogin() {
+    const password = document.getElementById('passwordInput').value;
+    const err = document.getElementById('pwdErr');
+    const btn = document.getElementById('loginBtn');
+    err.style.display = 'none';
+    if (!password) { err.textContent = 'Enter your password'; err.style.display = 'block'; return; }
+    btn.disabled = true; btn.textContent = 'Logging in…';
+    try {
+      const data = await apiCall('/api/login', 'POST', { phone: _pendingPhone, password });
+      localStorage.setItem('chitto_token', data.token);
+      localStorage.setItem('chitto_user', JSON.stringify(data.user));
+      const r = sessionStorage.getItem('chitto_redirect');
+      window.location.href = data.user.role === 'admin' ? 'admin.html' : (r || 'index.html');
+    } catch (e) {
+      err.textContent = e.message; err.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Log in →';
+    }
+  }
+
+  async function handleRegister() {
+    const name = document.getElementById('nameInput').value.trim();
+    const password = document.getElementById('regPwdInput').value;
+    const err = document.getElementById('regErr');
+    err.style.display = 'none';
+    if (!name || name.length < 2) { err.textContent = 'Enter your full name'; err.style.display = 'block'; return; }
+    if (password.length < 6) { err.textContent = 'Password must be at least 6 characters'; err.style.display = 'block'; return; }
+    try {
+      const data = await apiCall('/api/register', 'POST', { name, phone: _pendingPhone, password });
+      localStorage.setItem('chitto_token', data.token);
+      localStorage.setItem('chitto_user', JSON.stringify(data.user));
+      const r = sessionStorage.getItem('chitto_redirect');
+      window.location.href = r || 'index.html';
+    } catch (e) {
+      err.textContent = e.message; err.style.display = 'block';
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Chitto - Groceries in 10 Minutes</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="logo">chitto<span class="logo-dot"></span></a>
+
+    <div class="loc-pill" onclick="openLocationModal()">
+      <span class="loc-pin">📍</span>
+      <div class="loc-text">
+        <div class="loc-label">Deliver to</div>
+        <div class="loc-name" id="locDisplay">Select location</div>
+      </div>
+      <span class="loc-caret">▾</span>
+    </div>
+
+    <div class="search-wrap">
+      <span class="srch-ico">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search milk, vegetables, snacks…" oninput="filterProducts()"/>
+    </div>
+
+    <div class="nav-actions">
+      <div id="authLinks" style="display:flex;gap:8px">
+        <button class="btn-ghost" onclick="openModal('loginModal')">Log in</button>
+        <button class="btn-brand" onclick="openModal('loginModal')">Sign up</button>
+      </div>
+      <div id="userInfo" style="display:none;align-items:center;gap:8px;position:relative">
+        <a href="orders.html" class="btn-ghost">Orders</a>
+        <div class="user-btn" id="userBtn" onclick="toggleDropdown()">
+          <div class="user-av" id="userAv">U</div>
+          <span class="u-name" id="userName">User</span>
+          <span style="font-size:8px;color:var(--muted-l)">▾</span>
+        </div>
+        <div class="dropdown" id="userDrop" style="display:none">
+          <div class="drop-head">
+            <div class="drop-name" id="dropName"></div>
+            <div class="drop-phone" id="dropPhone"></div>
+          </div>
+          <div class="drop-item" onclick="location.href='orders.html'">📦 My Orders</div>
+          <div class="drop-item red" onclick="logout()">↩ Sign out</div>
+        </div>
+      </div>
+      <button class="cart-btn" onclick="location.href='cart.html'">
+        🛒 Cart <span class="cart-badge cart-count">0</span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- PROMO STRIP -->
+<div class="strip">
+  <span><b>⚡ 10-minute</b> delivery</span>
+  <span class="strip-sep"></span>
+  <span>Free delivery over <b>Rs. 500</b></span>
+  <span class="strip-sep"></span>
+  <span>Open <b>24 × 7</b></span>
+  <span class="strip-sep"></span>
+  <span>Pay with <b>eSewa</b> &amp; <b>Khalti</b></span>
+</div>
+
+<!-- PROMISE BAR -->
+<div class="promise-bar">
+  <div class="pb-item">
+    <span class="pb-icon">⚡</span>
+    <div><span class="pb-title">10-Minute Delivery</span><span class="pb-sub">Fastest in KTM Valley</span></div>
+  </div>
+  <div class="pb-item">
+    <span class="pb-icon">🌿</span>
+    <div><span class="pb-title">Always Fresh</span><span class="pb-sub">Sourced daily from farms</span></div>
+  </div>
+  <div class="pb-item">
+    <span class="pb-icon">💳</span>
+    <div><span class="pb-title">eSewa & Khalti</span><span class="pb-sub">Secure digital payments</span></div>
+  </div>
+  <div class="pb-item">
+    <span class="pb-icon">↩</span>
+    <div><span class="pb-title">Easy Returns</span><span class="pb-sub">Hassle-free refunds</span></div>
+  </div>
+</div>
+
+<!-- SHELL -->
+<div class="shell">
+  <aside class="sidebar" id="sidebarEl">
+    <div class="sidebar-ttl">Categories</div>
+    <div id="catList"></div>
+  </aside>
+
+  <main class="main">
+    <!-- BANNERS -->
+    <div class="banners">
+      <div class="banner" onclick="selectCatById('fruits')">
+        <img src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=680&q=80&fit=crop" alt="Fresh Produce" loading="eager"/>
+        <div class="banner-ov">
+          <span class="btag">Farm fresh</span>
+          <div class="btitle">Fruits &amp;<br>Vegetables</div>
+          <div class="bsub">Sourced daily from local farms</div>
+        </div>
+      </div>
+      <div class="banner" onclick="selectCatById('dairy')">
+        <img src="https://images.unsplash.com/photo-1563636619-e9143da7973b?w=480&q=80&fit=crop" alt="Dairy" loading="eager"/>
+        <div class="banner-ov">
+          <span class="btag">Always fresh</span>
+          <div class="btitle">Dairy &amp;<br>Eggs</div>
+        </div>
+      </div>
+      <div class="banner" onclick="selectCatById('snacks')">
+        <img src="https://images.unsplash.com/photo-1599490659213-e2b9527bd087?w=480&q=80&fit=crop" alt="Snacks" loading="eager"/>
+        <div class="banner-ov">
+          <span class="btag">Best sellers</span>
+          <div class="btitle">Snacks &amp;<br>Drinks</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRODUCT SECTION -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title" id="prodTitle">All Products</div>
+        <div class="sec-meta" id="prodCount"></div>
+      </div>
+      <div class="prod-grid" id="prodGrid">
+        <div class="skel" style="height:242px"></div>
+        <div class="skel" style="height:242px;animation-delay:.1s"></div>
+        <div class="skel" style="height:242px;animation-delay:.2s"></div>
+        <div class="skel" style="height:242px;animation-delay:.05s"></div>
+        <div class="skel" style="height:242px;animation-delay:.15s"></div>
+        <div class="skel" style="height:242px;animation-delay:.25s"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="f-logo">chitto<em>.</em></div>
+      <p class="f-desc">Nepal's fastest quick-commerce. 10-minute delivery across Kathmandu Valley — 365 days a year.</p>
+    </div>
+    <div class="f-col"><h4>Company</h4><p>About Us</p><p>Careers</p><p>Blog</p><p>Press</p></div>
+    <div class="f-col"><h4>Support</h4><p>Help Center</p><p>Track Order</p><p>Returns</p><p>Contact</p></div>
+    <div class="f-col"><h4>Partner</h4><p>Sell on Chitto</p><p>Become a Rider</p><p>Advertise</p></div>
+  </div>
+  <div class="f-bottom">© 2025 Chitto Technologies Pvt. Ltd. · Kathmandu, Nepal · All rights reserved.</div>
+</footer>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  LOGIN / SIGNUP MODAL                      -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="backdrop" id="loginModal" style="display:none" onclick="if(event.target===this)closeModal('loginModal')">
+  <div class="mbox">
+    <button class="mclose" onclick="closeModal('loginModal')">✕</button>
+
+    <!-- Step: Phone -->
+    <div id="step-phone">
+      <div class="auth-hero">
+        <div class="auth-logo">chitto<em>.</em></div>
+        <div class="auth-h">Welcome back 👋</div>
+        <div class="auth-sub">Login or sign up to continue</div>
+      </div>
+      <div class="auth-body">
+        <!-- Social Login -->
+        <button class="social-btn" data-provider="google" onclick="signInWithGoogle()">
+          <svg class="social-icon" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+          Continue with Google
+        </button>
+        <button class="social-btn" data-provider="facebook" onclick="signInWithFacebook()">
+          <svg class="social-icon" viewBox="0 0 48 48"><path fill="#1877F2" d="M48 24C48 10.745 37.255 0 24 0S0 10.745 0 24c0 11.979 8.776 21.908 20.25 23.708V30.938h-6.094V24H20.25v-5.288c0-6.017 3.584-9.337 9.065-9.337 2.625 0 5.372.469 5.372.469v5.907h-3.026c-2.981 0-3.911 1.85-3.911 3.75V24h6.656l-1.063 6.938H27.75v16.77C39.224 45.908 48 35.979 48 24z"/></svg>
+          Continue with Facebook
+        </button>
+
+        <div class="divider-or">or use phone &amp; password</div>
+
+        <div class="fg">
+          <label class="flabel">Mobile number</label>
+          <div class="phone-wrap">
+            <span class="ph-prefix">🇳🇵 +977</span>
+            <input class="ph-input" type="tel" id="phoneInput" placeholder="98XXXXXXXX" maxlength="10" oninput="this.value=this.value.replace(/\D/g,'')"/>
+          </div>
+        </div>
+        <div class="err" id="phoneErr"></div>
+        <button class="btn-full" onclick="handlePhoneSubmit()">Continue →</button>
+        <div class="auth-note">By continuing you agree to our <a href="#">Terms</a> &amp; <a href="#">Privacy</a></div>
+      </div>
+    </div>
+
+    <!-- Step: Password (existing user) -->
+    <div id="step-password" style="display:none">
+      <div class="auth-hero">
+        <div class="auth-logo">chitto<em>.</em></div>
+        <div class="auth-h">Enter password</div>
+        <div class="auth-sub">For <b id="pwdPhone" style="color:#86efac"></b> · <a href="#" onclick="showStep('phone')" style="color:rgba(255,255,255,.6);font-weight:600;font-size:12px">Change</a></div>
+      </div>
+      <div class="auth-body">
+        <div class="fg">
+          <label class="flabel">Password</label>
+          <input class="finput" type="password" id="passwordInput" placeholder="Your password" onkeydown="if(event.key==='Enter')handlePasswordLogin()"/>
+        </div>
+        <div class="err" id="pwdErr"></div>
+        <button class="btn-full" id="loginBtn" onclick="handlePasswordLogin()">Log in →</button>
+        <div class="auth-note" style="margin-top:12px"><a href="#" onclick="showStep('new-user')" style="color:var(--green)">Don't have a password? Sign up instead</a></div>
+      </div>
+    </div>
+
+    <!-- Step: Register (new user) -->
+    <div id="step-new-user" style="display:none">
+      <div class="auth-hero">
+        <div class="auth-logo">chitto<em>.</em></div>
+        <div class="auth-h">Create account</div>
+        <div class="auth-sub">Join Nepal's fastest delivery</div>
+      </div>
+      <div class="auth-body">
+        <div class="fg">
+          <label class="flabel">Full name</label>
+          <input class="finput" type="text" id="nameInput" placeholder="e.g. Ramesh Adhikari"/>
+        </div>
+        <div class="fg">
+          <label class="flabel">Password</label>
+          <input class="finput" type="password" id="regPwdInput" placeholder="At least 6 characters"/>
+        </div>
+        <div class="err" id="regErr"></div>
+        <button class="btn-full" onclick="handleRegister()">Create account →</button>
+        <div class="auth-note"><a href="#" onclick="showStep('password')" style="color:var(--green)">Already have an account? Log in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOCATION MODAL -->
+<div class="backdrop" id="locationModal" style="display:none" onclick="if(event.target===this)closeModal('locationModal')">
+  <div class="loc-mbox">
+    <button class="mclose" onclick="closeModal('locationModal')" style="position:absolute;top:11px;right:11px;z-index:10">✕</button>
+    <div class="map-wrap">
+      <div id="mapEl"></div>
+      <div class="map-pin">📍</div>
+    </div>
+    <div class="loc-mbody">
+      <div style="font-size:14px;font-weight:700;margin-bottom:12px;font-family:'Syne',sans-serif">Set delivery location</div>
+      <div style="display:flex;gap:8px;margin-bottom:13px">
+        <div class="srch-rel" style="flex:1;position:relative">
+          <input class="finput" id="locSearch" placeholder="Search area, street, landmark…" oninput="handleLocSearch()" style="height:40px;font-size:12.5px"/>
+          <div class="suggest-box" id="suggestBox"></div>
+        </div>
+        <button class="btn-brand" onclick="detectGPS()" style="height:40px;padding:0 13px;white-space:nowrap;flex-shrink:0;font-size:12.5px;border-radius:var(--r)">📍 GPS</button>
+      </div>
+      <button class="btn-full" onclick="confirmLocation()">Confirm location</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+<script>
+/* ─── CATEGORIES ─── */
+const CATEGORIES = [
+  { id:'all',        label:'All Items',     img:'https://images.unsplash.com/photo-1542838132-92c53300491e?w=60&q=70&fit=crop' },
+  { id:'fruits',     label:'Fruits',        img:'https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=60&q=70&fit=crop' },
+  { id:'vegetables', label:'Vegetables',    img:'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=60&q=70&fit=crop' },
+  { id:'dairy',      label:'Dairy & Eggs',  img:'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=60&q=70&fit=crop' },
+  { id:'snacks',     label:'Snacks',        img:'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=60&q=70&fit=crop' },
+  { id:'drinks',     label:'Drinks',        img:'https://images.unsplash.com/photo-1561758033-7e924f619b47?w=60&q=70&fit=crop' },
+  { id:'bakery',     label:'Bakery',        img:'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=60&q=70&fit=crop' },
+  { id:'instant',    label:'Instant Food',  img:'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=60&q=70&fit=crop' },
+  { id:'personal',   label:'Personal Care', img:'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=60&q=70&fit=crop' },
+  { id:'household',  label:'Household',     img:'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=60&q=70&fit=crop' },
+];
+
+const PIMG = {
+  'Fresh Apples':      'https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?w=420&q=75&fit=crop',
+  'Bananas':           'https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=420&q=75&fit=crop',
+  'Watermelon':        'https://images.unsplash.com/photo-1587049352846-4a222e784d38?w=420&q=75&fit=crop',
+  'Oranges':           'https://images.unsplash.com/photo-1611080626919-7cf5a9dbab12?w=420&q=75&fit=crop',
+  'Grapes':            'https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=420&q=75&fit=crop',
+  'Tomatoes':          'https://images.unsplash.com/photo-1592924357228-91a4daadcfad?w=420&q=75&fit=crop',
+  'Onions':            'https://images.unsplash.com/photo-1508747703725-719777637510?w=420&q=75&fit=crop',
+  'Potatoes':          'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=420&q=75&fit=crop',
+  'Cauliflower':       'https://images.unsplash.com/photo-1568584711075-3d021a7c3ca3?w=420&q=75&fit=crop',
+  'Spinach (Palak)':   'https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=420&q=75&fit=crop',
+  'Milk (Seto Gunas)': 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=420&q=75&fit=crop',
+  'Chhurpi Cheese':    'https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=420&q=75&fit=crop',
+  'Dahi (Yogurt)':     'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=420&q=75&fit=crop',
+  'Butter':            'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=420&q=75&fit=crop',
+  'Farm Fresh Eggs':   'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=420&q=75&fit=crop',
+  'Wai Wai Noodles':   'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=420&q=75&fit=crop',
+  "Lay's Chips":       'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=420&q=75&fit=crop',
+  'Kurkure Masala':    'https://images.unsplash.com/photo-1613919113640-25732ec5e61f?w=420&q=75&fit=crop',
+  'Assorted Biscuits': 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=420&q=75&fit=crop',
+  'Sel Roti Mix':      'https://images.unsplash.com/photo-1609501676225-1ba5eb73fe5a?w=420&q=75&fit=crop',
+  'Coca-Cola':         'https://images.unsplash.com/photo-1561758033-7e924f619b47?w=420&q=75&fit=crop',
+  'Mineral Water':     'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=420&q=75&fit=crop',
+  'Mango Juice':       'https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=420&q=75&fit=crop',
+  'Red Bull':          'https://images.unsplash.com/photo-1575936123452-b67c3203c357?w=420&q=75&fit=crop',
+  'Sandwich Bread':    'https://images.unsplash.com/photo-1549931319-a545dcf3bc73?w=420&q=75&fit=crop',
+  'Croissant':         'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=420&q=75&fit=crop',
+  'Chocolate Muffin':  'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=420&q=75&fit=crop',
+  'Rara Noodles':      'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=420&q=75&fit=crop',
+  'Maggi Noodles':     'https://images.unsplash.com/photo-1617093727343-374698b1b08d?w=420&q=75&fit=crop',
+  'Chow Chow Veg':     'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=420&q=75&fit=crop',
+  'Soap (Lux)':        'https://images.unsplash.com/photo-1584305574647-0cc949a2bb9f?w=420&q=75&fit=crop',
+  'Shampoo Sachets':   'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=420&q=75&fit=crop',
+  'Colgate Toothpaste':'https://images.unsplash.com/photo-1629576404390-ef4c9e4e3db6?w=420&q=75&fit=crop',
+  'Dishwash Liquid':   'https://images.unsplash.com/photo-1585515320310-259814833e62?w=420&q=75&fit=crop',
+  'Toilet Paper':      'https://images.unsplash.com/photo-1583947581924-860bda6a26df?w=420&q=75&fit=crop',
+  'Floor Cleaner':     'https://images.unsplash.com/photo-1563453392212-326f5e854473?w=420&q=75&fit=crop',
+};
+const FALLBACK_IMG = 'https://images.unsplash.com/photo-1542838132-92c53300491e?w=420&q=70&fit=crop';
+const BADGE_CLS = { FRESH:'b-fresh', SALE:'b-sale', Popular:'b-popular', NEPALI:'b-nepali', LOCAL:'b-local', NEW:'b-new' };
+
+let activeCategory = 'all';
+let allProducts = [];
+
+/* ─── SIDEBAR ─── */
+const catList = document.getElementById('catList');
+CATEGORIES.forEach(c => {
+  const b = document.createElement('button');
+  b.className = 'cat-btn' + (c.id === 'all' ? ' active' : '');
+  b.dataset.id = c.id;
+  b.innerHTML = `<img class="cat-img" src="${c.img}" alt="${c.label}" loading="lazy" onerror="this.style.display='none'"/> ${c.label}`;
+  b.onclick = () => selectCat(c);
+  catList.appendChild(b);
+});
+function selectCat(c) {
+  activeCategory = c.id;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.id === c.id));
+  document.getElementById('prodTitle').textContent = c.id === 'all' ? 'All Products' : c.label;
+  document.getElementById('searchInput').value = '';
+  renderProducts(allProducts.filter(p => c.id === 'all' || p.category === c.id));
+}
+function selectCatById(id) { const c = CATEGORIES.find(x => x.id === id); if (c) selectCat(c); }
+
+/* ─── PRODUCTS ─── */
+async function loadProducts() {
+  try {
+    allProducts = await apiCall('/api/products');
+    renderProducts(allProducts);
+  } catch {
+    document.getElementById('prodGrid').innerHTML = `<div class="empty"><div class="empty-ico">⚠️</div><h2>Couldn't load products</h2><p>Make sure the backend server is running.</p></div>`;
+  }
+}
+
+function renderProducts(products) {
+  const grid = document.getElementById('prodGrid');
+  document.getElementById('prodCount').textContent = products.length + ' items';
+  if (!products.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1"><div class="empty-ico">🔍</div><h2>No results found</h2><p>Try a different search or category.</p></div>`;
+    return;
+  }
+  grid.innerHTML = products.map(p => {
+    const imgSrc = PIMG[p.name] || FALLBACK_IMG;
+    const qty = getCartQty(p.id);
+    const discPct = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+    return `
+      <div class="pcard">
+        <div class="pimg">
+          <img src="${imgSrc}" alt="${p.name}" loading="lazy" onerror="this.src='${FALLBACK_IMG}'"/>
+          ${p.badge ? `<span class="pbadge ${BADGE_CLS[p.badge] || ''}">${p.badge}</span>` : ''}
+        </div>
+        <div class="pbody">
+          <div class="pname">${p.name}</div>
+          <div class="pwt">${p.weight || ''}</div>
+          <div class="pfoot">
+            <div>
+              <span class="pprice">Rs.${p.price}</span>
+              ${p.mrp ? `<span class="pmrp">Rs.${p.mrp}</span>` : ''}
+              ${discPct >= 5 ? `<span style="font-size:10px;color:var(--green);font-weight:700;margin-left:3px">-${discPct}%</span>` : ''}
+            </div>
+            ${qty
+              ? `<div class="qty">
+                   <button onclick="removeFromCart(${p.id})">−</button>
+                   <span>${qty}</span>
+                   <button onclick="addToCart(${JSON.stringify({...p, icon: p.icon || '📦'}).replace(/"/g,"'")})">+</button>
+                 </div>`
+              : `<button class="add-btn" onclick="addToCart(${JSON.stringify({...p, icon: p.icon || '📦'}).replace(/"/g,"'")})">+</button>`
+            }
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterProducts() {
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const base = allProducts.filter(p => activeCategory === 'all' || p.category === activeCategory);
+  renderProducts(q ? base.filter(p => p.name.toLowerCase().includes(q)) : base);
+}
+
+/* ─── AUTH FLOW ─── */
+let _pendingPhone = null;
+
+function showStep(step) {
+  ['step-phone','step-password','step-new-user'].forEach(s => {
+    document.getElementById(s).style.display = s === 'step-' + step ? '' : 'none';
+  });
+}
+
+async function handlePhoneSubmit() {
+  const phone = document.getElementById('phoneInput').value.trim();
+  const err = document.getElementById('phoneErr');
+  err.style.display = 'none';
+  if (!/^9[0-9]{9}$/.test(phone)) {
+    err.textContent = 'Enter a valid Nepal phone number (98XXXXXXXX)';
+    err.style.display = 'block'; return;
+  }
+  _pendingPhone = phone;
+
+  // Check if user exists
+  try {
+    const data = await safePost('/api/check-phone', { phone });
+    if (data && !data._down && !data._err) {
+      if (data.exists) {
+        document.getElementById('pwdPhone').textContent = '+977 ' + phone;
+        showStep('password');
+      } else {
+        showStep('new-user');
+      }
+      return;
+    }
+  } catch {}
+  // Default: show password step (server offline or check not available)
+  document.getElementById('pwdPhone').textContent = '+977 ' + phone;
+  showStep('password');
+}
+
+async function handlePasswordLogin() {
+  const password = document.getElementById('passwordInput').value;
+  const err = document.getElementById('pwdErr');
+  const btn = document.getElementById('loginBtn');
+  err.style.display = 'none';
+  if (!password) { err.textContent = 'Enter your password'; err.style.display='block'; return; }
+  btn.disabled = true; btn.textContent = 'Logging in…';
+  try {
+    const data = await apiCall('/api/login', 'POST', { phone: _pendingPhone, password });
+    localStorage.setItem('chitto_token', data.token);
+    localStorage.setItem('chitto_user', JSON.stringify(data.user));
+    finishAuth(data.user.name);
+  } catch (e) {
+    if (e.message.includes('Server not running')) {
+      // Demo offline mode
+      const u = { id: Date.now(), name: 'Demo User', phone: _pendingPhone, role: 'customer' };
+      localStorage.setItem('chitto_token', 'demo_' + btoa(JSON.stringify(u)));
+      localStorage.setItem('chitto_user', JSON.stringify(u));
+      finishAuth(u.name);
+    } else {
+      err.textContent = e.message; err.style.display = 'block';
+    }
+  }
+  btn.disabled = false; btn.textContent = 'Log in →';
+}
+
+async function handleRegister() {
+  const name = document.getElementById('nameInput').value.trim();
+  const password = document.getElementById('regPwdInput').value;
+  const err = document.getElementById('regErr');
+  err.style.display = 'none';
+  if (!name || name.length < 2) { err.textContent = 'Enter your full name'; err.style.display='block'; return; }
+  if (password.length < 6) { err.textContent = 'Password must be at least 6 characters'; err.style.display='block'; return; }
+  try {
+    const data = await apiCall('/api/register', 'POST', { name, phone: _pendingPhone, password });
+    localStorage.setItem('chitto_token', data.token);
+    localStorage.setItem('chitto_user', JSON.stringify(data.user));
+    finishAuth(data.user.name);
+  } catch (e) {
+    if (e.message.includes('Server not running')) {
+      const u = { id: Date.now(), name, phone: _pendingPhone, role: 'customer' };
+      localStorage.setItem('chitto_token', 'demo_' + btoa(JSON.stringify(u)));
+      localStorage.setItem('chitto_user', JSON.stringify(u));
+      finishAuth(name);
+    } else {
+      err.textContent = e.message; err.style.display = 'block';
+    }
+  }
+}
+
+function finishAuth(name) {
+  closeModal('loginModal');
+  patchUpdateAuthUI();
+  updateCartCount();
+  showToast('Welcome, ' + name.split(' ')[0] + '! 👋');
+  const r = sessionStorage.getItem('chitto_redirect');
+  if (r) { sessionStorage.removeItem('chitto_redirect'); location.href = r; }
+}
+
+/* ─── AUTH UI PATCH ─── */
+function patchUpdateAuthUI() {
+  updateAuthUI();
+  const u = getUser();
+  if (!u) return;
+  const av = document.getElementById('userAv');
+  if (av) av.textContent = u.name[0].toUpperCase();
+  const dn = document.getElementById('dropName');
+  const dp = document.getElementById('dropPhone');
+  if (dn) dn.textContent = u.name;
+  if (dp) dp.textContent = u.phone || u.email || '';
+}
+
+/* ─── DROPDOWN ─── */
+function toggleDropdown() {
+  const d = document.getElementById('userDrop');
+  d.style.display = d.style.display === 'none' ? 'block' : 'none';
+}
+document.addEventListener('click', e => {
+  if (!e.target.closest('#userBtn') && !e.target.closest('#userDrop')) {
+    const d = document.getElementById('userDrop');
+    if (d) d.style.display = 'none';
+  }
+});
+
+/* ─── LOCATION BAR ─── */
+function updateLocationBar() {
+  const loc = getDeliveryLocation();
+  const el = document.getElementById('locDisplay');
+  if (el) el.textContent = loc ? (loc.name || 'Location set') : 'Select location';
+}
+
+/* ─── INIT ─── */
+loadProducts();
+patchUpdateAuthUI();
+updateCartCount();
+updateLocationBar();
+</script>
+</body>
+</html>
